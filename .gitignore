@@ -1,0 +1,9 @@
+.DS_Store
+.docs-local/
+.idea/
+.vscode/
+*.log
+node_modules/
+dist/
+build/
+out/
