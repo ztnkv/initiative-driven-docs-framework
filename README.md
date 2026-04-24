@@ -16,6 +16,7 @@ docs/
 │   ├── README.md                   # What this initiative is about
 │   ├── vision.md                   # Main artifact
 │   ├── journal.md                  # Living log of how we got here
+│   ├── kanban.md                   # Optional: subtask board (Obsidian Kanban format)
 │   └── decisions/                  # ADRs born in this initiative
 │       └── 0001-storage-sqlite-only.md
 │
@@ -85,6 +86,7 @@ Inside `docs/YYYY-MM-DD-<kebab-name>/`, you put whatever artifacts make sense fo
 - `README.md` — what this initiative is, its goal, current status, what's inside
 - `vision.md` / `rfc.md` / `plan.md` — the main artifact, depending on type
 - `journal.md` — a living log of the work, in reverse-chronological order
+- `kanban.md` — optional subtask board when you need in-folder task tracking (see [Kanban boards](#kanban-boards-optional))
 - `decisions/NNNN-<kebab>.md` — ADRs produced during this initiative
 
 The framework deliberately does not prescribe a fixed artifact set. An architecture spike might have `rfc.md` + `decisions/`. A retrospective might have only `journal.md` + `README.md`. Pick what fits.
@@ -177,6 +179,48 @@ If an ADR becomes load-bearing across multiple initiatives, link to it from `TIM
 
 ---
 
+## Kanban boards (optional)
+
+An initiative may include a `kanban.md` — a subtask board formatted for [Obsidian Kanban](https://github.com/mgmeyers/obsidian-kanban). Use it when you need to track granular subtasks within an initiative without reaching for an external issue tracker.
+
+### Format
+
+```markdown
+---
+kanban-plugin: basic
+---
+
+## To Do
+
+- [ ] Write the RFC draft
+- [ ] Get feedback from Alice
+
+## In Progress
+
+- [ ] Define data model
+
+## Done
+
+- [x] Agree on scope
+```
+
+The `kanban-plugin: basic` front-matter key is what tells Obsidian to render the file as a board. In any other Markdown viewer the file reads as a plain checklist — no tooling lock-in.
+
+Use exactly three columns: **To Do**, **In Progress**, **Done**. Do not add more columns.
+
+### AI agent workflow when Kanban is requested
+
+When the user explicitly asks to create a Kanban board for an initiative and break the current work into subtasks:
+
+1. Create `kanban.md` inside the initiative folder with all planned subtasks under **To Do**.
+2. Work through subtasks **sequentially, one at a time**:
+   - Before starting a subtask: move it from **To Do** → **In Progress** in `kanban.md`.
+   - After completing a subtask: move it from **In Progress** → **Done** in `kanban.md`.
+   - Commit after each completed subtask — the commit covers both the work product and the updated `kanban.md`.
+3. Never have more than one subtask **In Progress** at a time.
+
+---
+
 ## Working with AI agents
 
 This framework was born from a project where a single human operator coordinates AI agents. The initiative-driven structure maps naturally to how agents consume context:
@@ -196,7 +240,7 @@ Place a `CLAUDE.md` at your project root that tells AI agents:
 - Language policy
 - What to do on every new term (add to glossary)
 
-A ready-to-copy template is in [`templates/CLAUDE.md`](./templates/CLAUDE.md). Adapt the project-specific paragraphs at the top and commit.
+A ready-to-copy starter block is in the [Starter templates](#starter-templates) section below. Adapt the project-specific paragraphs and commit.
 
 ---
 
@@ -209,7 +253,7 @@ A ready-to-copy template is in [`templates/CLAUDE.md`](./templates/CLAUDE.md). A
 5. Append a row to `docs/TIMELINE.md`
 6. Commit
 
-Starter files are in [`templates/`](./templates/).
+Starter blocks for every file are in the [Starter templates](#starter-templates) section below.
 
 ---
 
@@ -237,30 +281,336 @@ For genuinely private material, use `.docs-local/` (add to `.gitignore`). Use it
 
 ---
 
-## Templates
+## Starter templates
 
-The [`templates/`](./templates/) folder contains starter files you can copy into your project:
+All starter content is below — copy and paste into your project. No tooling required.
 
-| Template                                                            | Copies to                                 |
-| ------------------------------------------------------------------- | ----------------------------------------- |
-| [`templates/docs-README.md`](./templates/docs-README.md)             | `docs/README.md`                          |
-| [`templates/glossary.md`](./templates/glossary.md)                   | `docs/glossary.md`                        |
-| [`templates/TIMELINE.md`](./templates/TIMELINE.md)                   | `docs/TIMELINE.md`                        |
-| [`templates/initiative-README.md`](./templates/initiative-README.md) | `docs/YYYY-MM-DD-<name>/README.md`        |
-| [`templates/initiative-journal.md`](./templates/initiative-journal.md) | `docs/YYYY-MM-DD-<name>/journal.md`      |
-| [`templates/adr.md`](./templates/adr.md)                             | `docs/YYYY-MM-DD-<name>/decisions/NNNN-*.md` |
-| [`templates/CLAUDE.md`](./templates/CLAUDE.md)                       | Project root `CLAUDE.md`                  |
+### `docs/README.md`
 
-A one-liner to bootstrap (run from your project root):
+````markdown
+---
+title: Project Documentation — Overview
+status: living
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+authors: [Your Name]
+type: readme
+language: en
+---
 
-```bash
-# Copy the skeleton
-curl -sL https://github.com/ztnkv/initiative-driven-docs-framework/archive/refs/heads/main.tar.gz \
-  | tar -xz --strip-components=2 \
-    initiative-driven-docs-framework-main/templates
-```
+# Documentation
 
-Then move files into place: `docs-README.md` → `docs/README.md`, etc.
+This folder follows the [Initiative-Driven Documenting](https://github.com/ztnkv/initiative-driven-docs-framework) framework.
+
+## Navigation
+
+- **[`glossary.md`](./glossary.md)** — shared vocabulary used across all initiatives
+- **[`TIMELINE.md`](./TIMELINE.md)** — chronological register of every initiative with its current status
+- **`YYYY-MM-DD-<name>/`** — one folder per initiative, dated by start date
+
+## How to read this
+
+- **To understand the current state** — open `TIMELINE.md`, go to the most recent `in-progress` or `approved` initiative
+- **To understand why something was decided** — read the initiative's `journal.md` and `decisions/`
+- **To understand a term** — check `glossary.md` first
+
+## How to start a new initiative
+
+1. Pick a `kebab-case` name and today's date
+2. `mkdir docs/YYYY-MM-DD-<name>/`
+3. Add `README.md`, `journal.md`, and the main artifact
+4. Append a row to `TIMELINE.md`
+5. Commit
+````
+
+### `docs/glossary.md`
+
+````markdown
+---
+title: Glossary — project terminology
+status: living
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+authors: [Your Name]
+type: glossary
+language: en
+---
+
+# Glossary
+
+Single source of truth for terms used across this project. Term identifier is in English; definition is in the project's canonical language.
+
+Rule: every new term introduced in any initiative document is added here in the **same commit**.
+
+## Core concepts
+
+- **example-term** — placeholder. Replace with actual project terms.
+````
+
+### `docs/TIMELINE.md`
+
+````markdown
+---
+title: Timeline — chronology of initiatives
+status: living
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+authors: [Your Name]
+type: timeline
+language: en
+---
+
+# Timeline
+
+Chronological register of every initiative. Newest on top.
+
+| Start date | Initiative         | Status      | Link                                                                  |
+| ---------- | ------------------ | ----------- | --------------------------------------------------------------------- |
+| YYYY-MM-DD | Example Initiative | in-progress | [`YYYY-MM-DD-example-initiative/`](./YYYY-MM-DD-example-initiative/) |
+
+## Key ADRs
+
+Cross-initiative decisions worth surfacing at the top level.
+
+- _None yet._
+````
+
+### `docs/YYYY-MM-DD-<name>/README.md`
+
+````markdown
+---
+title: <Initiative Name> — overview
+status: in-progress
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+authors: [Your Name]
+type: readme
+language: en
+---
+
+# <Initiative Name> — overview
+
+## Goal
+
+One or two sentences explaining what this initiative is trying to achieve and why it matters.
+
+## Status
+
+**in-progress** — describe briefly where we are right now.
+
+| Section / Artifact | State          |
+| ------------------ | -------------- |
+| Goal agreed        | ✅              |
+| Main artifact      | ⏳ in progress  |
+| Decisions logged   | ⏺ not started  |
+
+## Artifacts
+
+- [`<main-artifact>.md`](./<main-artifact>.md) — the primary deliverable (vision, rfc, plan, etc.)
+- [`journal.md`](./journal.md) — living log of how the work unfolded
+- `decisions/` — ADRs produced here (created on demand)
+- [`kanban.md`](./kanban.md) — subtask board in Obsidian Kanban format (optional)
+
+## Participants
+
+- **Operator / Lead**: Your Name
+- **AI partners**: Claude, etc.
+
+## How to read this folder
+
+- For the *current conclusion* — read the main artifact
+- For *how we got there* — read `journal.md`
+- For *specific decisions* — check `decisions/`
+````
+
+### `docs/YYYY-MM-DD-<name>/journal.md`
+
+````markdown
+---
+title: Journal — <Initiative Name>
+status: living
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+authors: [Your Name]
+type: journal
+language: en
+---
+
+# Journal — <Initiative Name>
+
+Living log of work on this initiative. Entries in reverse-chronological order (newest on top).
+
+---
+
+## YYYY-MM-DD · Session N — <short-topic>
+
+### What happened
+
+One or two paragraphs describing what was worked on and what came out of the session.
+
+### Key decisions
+
+- Bullet list of decisions made in this session
+- Link to ADRs if any were created: [`decisions/0001-example.md`](./decisions/0001-example.md)
+
+### What's open
+
+- Questions or topics deferred to the next session
+
+### What's next
+
+Where work will pick up in the next session.
+
+---
+````
+
+### `docs/YYYY-MM-DD-<name>/kanban.md` (optional)
+
+````markdown
+---
+kanban-plugin: basic
+---
+
+## To Do
+
+- [ ] <First subtask>
+- [ ] <Second subtask>
+- [ ] <Third subtask>
+
+## In Progress
+
+
+
+## Done
+
+
+````
+
+### `docs/YYYY-MM-DD-<name>/decisions/NNNN-<kebab>.md`
+
+````markdown
+---
+title: ADR NNNN — <short decision title>
+status: proposed
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+authors: [Your Name]
+type: adr
+language: en
+---
+
+# ADR NNNN — <short decision title>
+
+## Status
+
+**proposed** · **accepted** · **rejected** · **superseded by [ADR NNNN](./NNNN-replacement.md)**
+
+## Context
+
+What is the problem or situation that forces us to make this decision? What constraints are in play?
+
+## Decision
+
+The decision itself. Start with an action verb: "We will use X because Y."
+
+## Consequences
+
+### Positive
+
+- What becomes easier or possible
+
+### Negative
+
+- What becomes harder or requires acceptance
+
+### Neutral
+
+- Notable side effects that are neither wins nor losses
+
+## Alternatives considered
+
+### Option A — <name>
+- Brief description
+- Why it was rejected
+
+## References
+
+- Links to related ADRs, RFCs, journals, or external articles
+````
+
+### `CLAUDE.md` (project root)
+
+````markdown
+# CLAUDE.md — instructions for AI agents working on this project
+
+> Copy this file to your project root and adapt the sections marked `<<<>>>`. Remove this note once adapted.
+
+## About this project
+
+<<<Briefly describe what the project is. One or two sentences.>>>
+`<Project Name>` — `<one-line description>`. `<Tech stack.>`
+
+Source of truth for current work: the most recent initiative under [`docs/`](./docs/) with status `in-progress`, or the most recent `approved` one. Chronological register: [`docs/TIMELINE.md`](./docs/TIMELINE.md).
+
+## Documentation framework
+
+This project uses the [Initiative-Driven Documenting](https://github.com/ztnkv/initiative-driven-docs-framework) framework. Summary:
+
+- Documentation is organized by **initiatives** — dated folders `docs/YYYY-MM-DD-<kebab-name>/`
+- Each initiative is self-contained: `README.md`, `journal.md`, main artifact, optional `decisions/`, optional `kanban.md`
+- Global layer: `docs/README.md`, `docs/glossary.md`, `docs/TIMELINE.md`
+- `glossary.md` updated in the **same commit** that introduces a new term
+- `TIMELINE.md` updated in the **same commit** that creates or closes an initiative
+
+Full framework docs: https://github.com/ztnkv/initiative-driven-docs-framework
+
+## Language
+
+<<<Define the project's language policy.>>>
+
+- **Communication with the user** — `<e.g. Russian>`
+- **Document content** — `<e.g. Russian (canonical)>`
+- **Identifiers** (folder names, file names, YAML keys, ADR slugs, code) — **English**, `kebab-case`
+- **Glossary** — bilingual: term in English, definition in the canonical content language
+
+## When the user starts a new initiative
+
+1. Confirm the initiative name (`kebab-case`) and start date (usually today)
+2. Create `docs/YYYY-MM-DD-<name>/` with:
+   - `README.md` (goal, status `in-progress`, list of expected artifacts)
+   - `journal.md` with the first dated entry
+3. Append a row to [`docs/TIMELINE.md`](./docs/TIMELINE.md)
+4. As work unfolds, fill in artifacts. Any new term → [`docs/glossary.md`](./docs/glossary.md) in the same commit.
+
+## Kanban workflow (when requested)
+
+When the user explicitly asks to create a Kanban board for an initiative and break work into subtasks:
+
+1. Create `docs/YYYY-MM-DD-<name>/kanban.md` using Obsidian Kanban format:
+   - Front-matter: `kanban-plugin: basic`
+   - Three columns only: **To Do**, **In Progress**, **Done**
+   - All planned subtasks start under **To Do**
+2. Work through subtasks **sequentially, one at a time**:
+   - Before starting a subtask: move it **To Do → In Progress** in `kanban.md`
+   - After completing a subtask: move it **In Progress → Done** in `kanban.md`
+   - Commit after each completed subtask — commit covers both the work and the updated `kanban.md`
+3. Never have more than one subtask **In Progress** at a time.
+
+## Editing conventions
+
+- Front-matter on every Markdown file (`title`, `status`, `created`, `updated`, `authors`, `type`, `language`)
+- Initiative folder names: `YYYY-MM-DD-<kebab-name>/`
+- File names: lowercase, `kebab-case.md`; numeric prefix `NNNN-` only for ADRs in `decisions/`
+- Initiative statuses: `planned → in-progress → approved → superseded`
+
+## Private material
+
+For notes that should not ship publicly — use `.docs-local/` (in `.gitignore`). **Default stance: everything in `docs/` is public.**
+
+## Project-specific notes
+
+<<<Add any project-specific instructions here: coding conventions, review process, restricted folders, deployment notes, etc.>>>
+````
 
 ---
 

@@ -19,8 +19,8 @@ The framework is described in full in [`README.md`](./README.md).
 
 ## Editing rules
 
-1. **README.md is the source of truth for the framework.** Any change to conventions, structure, or philosophy must be reflected there first, then mirrored in templates and this file as needed.
-2. **Templates mirror the conventions described in README.md.** If README says front-matter has fields X, Y, Z — templates must have exactly X, Y, Z.
+1. **README.md is the only content file.** This is a one-file repository. All framework documentation, conventions, and starter templates live in `README.md`. Do not create additional content files.
+2. **Starter templates are inline in README.md.** The "Starter templates" section contains fenced code blocks users copy-paste. If a template needs updating, update the corresponding block in README.md.
 3. **Keep it lightweight.** The selling point of this framework is its minimalism. Resist the temptation to add new required artifacts, new required fields, or new rules. Additions should be clearly marked as optional.
 4. **No emojis in files unless a user explicitly asks.** The README is plain and professional.
 5. **When introducing a new concept, add it to the FAQ or a dedicated section — never leave a term undefined.**
@@ -40,10 +40,10 @@ The framework is described in full in [`README.md`](./README.md).
 
 ## If the user asks for changes
 
-- First confirm which file is authoritative for what they're changing (usually README.md)
-- Propose the change there, then ask whether to propagate to templates and this file
-- Templates should never diverge silently from README conventions
+- The authoritative file is always README.md
+- Propose the change there; the inline starter templates must stay consistent with the conventions described in the same README
+- Never create separate template files — keep everything in README.md
 
 ---
 
-Last updated: 2026-04-22
+Last updated: 2026-04-24
